@@ -1471,10 +1471,9 @@
             </a>
           </div>
         </div>
-        <form id="contactForm" name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" class="contact-form" role="form" aria-label="Contact form">
-          <input type="hidden" name="form-name" value="contact">
+        <form id="contactForm" name="contact" method="POST" class="contact-form" role="form" aria-label="Contact form" novalidate>
           <p class="hidden" hidden>
-            <label>Don’t fill this out: <input name="bot-field"></label>
+            <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
           </p>
           <div class="form-group">
             <input type="text" placeholder="Your Name" required aria-label="Your name" name="name">
@@ -1718,7 +1717,7 @@
       }
     });
 
-    // Contact form → Netlify Forms (see Site configuration → Forms for notifications)
+    // Contact form → Vercel API (/api/contact) → FormSubmit email delivery
     const contactFormEl = document.getElementById('contactForm');
     const contactStatusEl = document.getElementById('contactStatus');
     const contactSubmitEl = document.getElementById('contactSubmit');
@@ -1832,21 +1831,32 @@
         e.preventDefault();
 
         const formData = new FormData(contactFormEl);
-        formData.set('form-name', 'contact');
 
         contactStatusEl.textContent = 'Sending...';
         contactStatusEl.style.color = 'var(--text-light)';
         contactSubmitEl.disabled = true;
 
         try {
-          const res = await fetch('/', {
+          const res = await fetch('/api/contact', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams(formData).toString(),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: formData.get('name'),
+              email: formData.get('email'),
+              projectType: formData.get('project-type'),
+              message: formData.get('description'),
+              page: window.location.href,
+              'bot-field': formData.get('bot-field'),
+            }),
           });
 
+          const data = await res.json().catch(() => ({}));
+
           if (!res.ok) {
-            throw new Error(`Form submit failed (${res.status})`);
+            if (data.activationNeeded) {
+              throw new Error('ACTIVATION');
+            }
+            throw new Error(data.error || `Form submit failed (${res.status})`);
           }
 
           contactStatusEl.textContent = 'Thanks! Your message was sent.';
@@ -1854,7 +1864,11 @@
           contactFormEl.reset();
         } catch (err) {
           console.error('Contact form error:', err);
-          contactStatusEl.textContent = 'Sorry, something went wrong. Please email temonaupw@gmail.com.';
+          if (err.message === 'ACTIVATION') {
+            contactStatusEl.textContent = 'Almost ready — check temonaupw@gmail.com for a FormSubmit activation link, then try again.';
+          } else {
+            contactStatusEl.textContent = 'Sorry, something went wrong. Please email temonaupw@gmail.com.';
+          }
           contactStatusEl.style.color = '#c62828';
         } finally {
           contactSubmitEl.disabled = false;
