@@ -278,6 +278,13 @@ p {
   flex-wrap: wrap;
 }
 
+.hero-upworkrank-badge {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: var(--space-6);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1146,6 +1153,14 @@ span.top-badge {
   padding: var(--space-4) 0;
 }
 
+.tech-stack-upworkrank-card {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: var(--space-6);
+}
+
 .tech-logo {
   display: flex;
   flex-direction: column;
@@ -1349,8 +1364,9 @@ span.top-badge {
 }
 
 .portfolio-content p {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.95);
   margin-bottom: var(--space-4);
+  font-weight: 600;
 }
 
 .portfolio-result {
@@ -1386,6 +1402,10 @@ span.top-badge {
   justify-content: center;
   margin-bottom: var(--space-4);
   flex-wrap: wrap;
+}
+
+.portfolio-tags--one-row {
+  flex-wrap: nowrap;
 }
 
 .tag {
