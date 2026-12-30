@@ -1161,20 +1161,20 @@ span.top-badge {
 
 .tech-stack-upworkrank-card {
   display: flex;
-  flex-direction: row;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   margin-top: var(--space-6);
-  overflow: visible;
+  height: fit-content;
+  line-height: 0;
 }
 
-/* w.js sets card iframes to 212px; current embed content is ~440px tall */
+/* w.js default card height (212px) clips the embed; match live card content */
 .tech-stack-upworkrank-card iframe {
   display: block;
   width: 320px !important;
   max-width: 100%;
-  height: 440px !important;
-  min-height: 440px;
+  height: 438px !important;
+  border: 0;
 }
 
 .tech-logo {
