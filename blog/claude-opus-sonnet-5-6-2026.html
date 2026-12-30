@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0JZ1JMRWPX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-0JZ1JMRWPX');
+  </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Opus 5.6 &amp; Sonnet 5.6: What Changed for Developers | Art R.</title>
+    <meta name="description" content="Anthropic released Claude Opus 5.6 and Sonnet 5.6 on December 21, 2026 — same pricing, 1M context, stronger coding and vision, plus breaking changes for structured outputs.">
+    <meta name="keywords" content="Claude 5.6, Claude Opus 5.6, Claude Sonnet 5.6, Anthropic API 2026, structured outputs, agentic coding, Claude 3D Builds">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Art R.">
+    <link rel="canonical" href="https://riyakadev.com/blog/claude-opus-sonnet-5-6-2026.html">
+
+    <!-- Favicon -->
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="../assets/style/style.css">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Anthropic Just Dropped Claude 5.6: Stronger Coding, Better Vision, Same Price">
+    <meta property="og:description" content="Opus 5.6 and Sonnet 5.6 keep 5.5 pricing with a 1M context window — what developers need to know about models, Claude 3D Builds, and API breaking changes.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://riyakadev.com/blog/claude-opus-sonnet-5-6-2026.html">
+    <meta property="og:image" content="https://riyakadev.com/assets/images/riyaka-logo.png">
+    <meta property="og:site_name" content="Art R. Development">
+    <meta property="article:published_time" content="2026-12-21T12:00:00+00:00">
+    <meta property="article:author" content="https://riyakadev.com/">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Claude Opus 5.6 &amp; Sonnet 5.6 for Developers">
+    <meta name="twitter:description" content="Same token prices, better coding and vision, and a few breaking API changes you should plan for.">
+    <meta name="twitter:image" content="https://riyakadev.com/assets/images/riyaka-logo.png">
+    <meta name="twitter:site" content="@riyaka_">
+
+    <!-- Article Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Anthropic Just Dropped Claude 5.6: Stronger Coding, Better Vision, Same Price",
+      "description": "Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6 on December 21, 2026. Both keep the same per-token pricing as their 5.5 predecessors and ship with a 1M context window.",
+      "author": {"@type": "Person", "name": "Art R.", "url": "https://riyakadev.com/"},
+      "publisher": {"@type": "Organization", "name": "Art R. Development", "logo": {"@type": "ImageObject", "url": "https://riyakadev.com/assets/images/riyaka-logo.png"}},
+      "image": ["https://riyakadev.com/assets/images/riyaka-logo.png"],
+      "datePublished": "2026-12-21T12:00:00+00:00",
+      "dateModified": "2026-12-21T12:00:00+00:00",
+      "mainEntityOfPage": {"@type": "WebPage", "@id": "https://riyakadev.com/blog/claude-opus-sonnet-5-6-2026.html"}
+    }
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#14a800" class="brand-logo" width="28" height="28" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+                </svg>
+                <span class="brand-name">Art R.</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/#services" aria-label="View services">Services</a></li>
+                <li><a href="/#portfolio" aria-label="View portfolio">Portfolio</a></li>
+                <li><a href="/#testimonials" aria-label="Read testimonials">Testimonials</a></li>
+                <li><a href="/blog/" aria-label="Read blog articles" class="active">Blog</a></li>
+                <li><a href="/#contact" aria-label="Contact Art R.">Contact</a></li>
+            </ul>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle mobile menu" aria-expanded="false">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="article-meta">
+                <span class="article-category">AI &amp; Development</span>
+                <span class="article-date">December 2026</span>
+            </div>
+            <h1 class="article-title">Anthropic Just Dropped Claude 5.6: Stronger Coding, Better Vision, Same Price</h1>
+            <p class="article-subtitle">Claude Opus 5.6 &amp; Sonnet 5.6 — what actually changed for developers</p>
+            <div class="article-author">
+                <img src="../assets/images/riyaka-2026-green.jpg" alt="Art R." title="Art R. - AI & Web Development Expert" class="author-avatar">
+                <div class="author-info">
+                    <span class="author-name">Art R.</span>
+                    <span class="author-title">AI & Web Development Expert</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <article class="article-content">
+        <div class="container">
+            <div class="article-body">
+                <div class="article-image">
+                    <div class="article-placeholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="article-text">
+                    <p>Anthropic released <strong>Claude Opus 5.6</strong> and <strong>Claude Sonnet 5.6</strong> on <strong>December 21, 2026</strong>. Both keep the same per-token pricing as their 5.5 predecessors and ship with a <strong>1M context window</strong>.</p>
+
+                    <p>Here’s the short version of what matters if you build products or automate work with Claude.</p>
+
+                    <h2>What’s new</h2>
+
+                    <h3>Claude Opus 5.6 (the strong one)</h3>
+                    <ul>
+                        <li>More “conscientious” — it reads sources more carefully and checks its own work more often.</li>
+                        <li>Noticeably better at <strong>vision and spatial tasks</strong>: dense charts, simulations, 3D-related work, front-end layouts.</li>
+                        <li>Stronger on <strong>long agentic coding</strong> and complex knowledge work.</li>
+                        <li>Pricing stays <strong>$4 / $20</strong> per million tokens (input/output).</li>
+                    </ul>
+
+                    <h3>Claude Sonnet 5.6 (the daily driver)</h3>
+                    <ul>
+                        <li>Now the <strong>default on the free plan</strong>.</li>
+                        <li>Clearer, more reliable answers on everyday tasks — docs, tables, repetitive workflows, UI bug fixes.</li>
+                        <li>Better at catching errors in long documents.</li>
+                        <li>Pricing stays <strong>$2 / $10</strong> per million tokens.</li>
+                        <li><strong>Thinking is always on</strong> — you can no longer turn it off.</li>
+                    </ul>
+
+                    <p>Both models keep the <strong>1M context window</strong> and support the same effort levels (<strong>low → max</strong>).</p>
+
+                    <h2>Notable product additions</h2>
+                    <p>Anthropic also launched <strong>Claude 3D Builds</strong> (beta on Pro/Max/Ultra). You describe an object, iterate on it, then export <strong>STL / 3MF / STEP</strong>. Useful if you’re prototyping physical products or want quick 3D assets.</p>
+
+                    <h2>Things that broke / changed (important for developers)</h2>
+                    <ul>
+                        <li><strong>Structured outputs</strong> no longer guarantee a perfect schema match. Handle the new stop reason <code>schema_enforcement_failed</code>.</li>
+                        <li><strong>Thinking summaries</strong> arrive all at once instead of streaming.</li>
+                        <li><strong>Sonnet 5.6</strong> always has thinking enabled — requests that try to disable it will fail.</li>
+                    </ul>
+
+                    <h2>Quick recommendation</h2>
+                    <ul>
+                        <li><strong>Everyday coding, content, reviews, and high-volume work</strong> → Sonnet 5.6</li>
+                        <li><strong>Hard agentic coding, complex analysis, vision-heavy or multi-step tasks</strong> → Opus 5.6</li>
+                    </ul>
+
+                    <p>Same prices, better quality, a few breaking changes on the structured-output side. Worth updating your defaults.</p>
+
+                    <div class="cta-section">
+                        <h3>Integrating Claude into your product?</h3>
+                        <p>I help teams ship AI features, agent workflows, and production-ready SaaS — let’s talk about your stack.</p>
+                        <div class="cta-buttons">
+                            <a href="https://calendly.com/temona007/intro-call" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Book a Call</a>
+                            <a href="/#contact" class="btn btn-secondary">Get in Touch</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Related Articles -->
+    <section class="related-articles">
+        <div class="container">
+            <h3>Related Articles</h3>
+            <div class="related-controls">
+              <button class="related-control-btn related-prev" aria-label="Previous articles" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.75 19.5a.75.75 0 01-1.06 0l-6-6a.75.75 0 010-1.06l6-6a.75.75 0 111.06 1.06L10.31 12l5.44 5.44a.75.75 0 010 1.06z"/></svg>
+              </button>
+              <button class="related-control-btn related-next" aria-label="Next articles" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.25 4.5a.75.75 0 011.06 0l6 6a.75.75 0 010 1.06l-6 6a.75.75 0 11-1.06-1.06L13.69 12 8.25 6.56a.75.75 0 010-1.06z"/></svg>
+              </button>
+              <div class="related-slider">
+                <div class="related-track">
+                <a href="best-ai-productivity-tools-2026.html" class="related-card">
+                  <div class="related-content">
+                    <h4>Best AI Productivity Tools 2026</h4>
+                    <p>Claude, ChatGPT &amp; more</p>
+                  </div>
+                </a>
+                <a href="multimodal-ai-web-app-2026.html" class="related-card">
+                  <div class="related-content">
+                    <h4>Multimodal AI Web Apps</h4>
+                    <p>Text, image, video &amp; voice</p>
+                  </div>
+                </a>
+                <a href="ai-agents-vs-chatbots-2026.html" class="related-card">
+                  <div class="related-content">
+                    <h4>AI Agents vs Chatbots</h4>
+                    <p>Autonomous workflows in 2026</p>
+                  </div>
+                </a>
+                </div>
+              </div>
+            </div>
+            <script>
+              (function(){
+                document.querySelectorAll('.related-articles').forEach(section => {
+                  const controls = section.querySelector('.related-controls');
+                  const slider = controls && controls.querySelector('.related-slider');
+                  const prev = controls && controls.querySelector('.related-prev');
+                  const next = controls && controls.querySelector('.related-next');
+                  if (!slider || !prev || !next) return;
+                  function scrollByAmount(dir){
+                    const amount = Math.min(600, slider.clientWidth * 0.8);
+                    slider.scrollBy({ left: dir * amount, behavior: 'smooth' });
+                  }
+                  prev.addEventListener('click', ()=>scrollByAmount(-1));
+                  next.addEventListener('click', ()=>scrollByAmount(1));
+                });
+              })();
+            </script>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#14a800" class="brand-logo" width="28" height="28" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+                    </svg>
+                    <h3>Art R.</h3>
+                    <p>AI & Web Development Expert</p>
+                    <p>Top Rated Plus on Upwork</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-section">
+                        <h4>Resources</h4>
+                        <ul>
+                            <li><a href="/blog/">Blog</a></li>
+                            <li><a href="/#contact">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Art R. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const mobileToggle = document.getElementById('mobileToggle');
+        const navLinks = document.getElementById('navLinks');
+        mobileToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const isExpanded = navLinks.classList.contains('active');
+            mobileToggle.setAttribute('aria-expanded', isExpanded);
+        });
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                mobileToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+    </script>
+</body>
+</html>

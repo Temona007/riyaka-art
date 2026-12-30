@@ -76,6 +76,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://riyakadev.com/blog/claude-opus-sonnet-5-6-2026.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://riyakadev.com/blog/ai-agents-small-business-2026.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

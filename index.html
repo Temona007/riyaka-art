@@ -286,9 +286,9 @@
         </div>
         </div>
         </div>
-        <div class="hero-upworkrank-badge">
-          <script src="https://upworkrank.com/w.js" data-agency="698437944745373696" data-entity="freelancer" data-format="badge" data-theme="dark" data-radius="14" data-fields="jobs" async></script>
-        </div>
+      </div>
+      <div class="hero-upworkrank-badge">
+        <script src="https://upworkrank.com/w.js" data-agency="698437944745373696" data-entity="freelancer" data-format="badge" data-theme="dark" data-radius="14" data-fields="jobs" async></script>
       </div>
     </div>
   </section>
@@ -391,9 +391,6 @@
             <span style="display:none; font-size: 24px; color: #eb5424;">🔐</span>
             <span>Auth0</span>
           </div>
-        </div>
-        <div class="tech-stack-upworkrank-card">
-          <script src="https://upworkrank.com/w.js" data-agency="698437944745373696" data-entity="freelancer" data-format="card" data-theme="dark" data-radius="14" data-fields="jobs,rating" async></script>
         </div>
       </div>
     </div>
@@ -1184,6 +1181,17 @@
         </div>
         
         <div class="blog-grid">
+          <a class="blog-card blog-card-link" href="blog/claude-opus-sonnet-5-6-2026.html" aria-label="Read: Anthropic Just Dropped Claude 5.6">
+            <div class="blog-content">
+              <div class="blog-meta">
+                <span class="blog-category">AI &amp; Development</span>
+                <span class="blog-date">December 2026</span>
+              </div>
+              <h3 class="blog-title">Anthropic Just Dropped Claude 5.6: Stronger Coding, Better Vision, Same Price</h3>
+              <p class="blog-excerpt">Opus 5.6 and Sonnet 5.6 — same pricing and 1M context, better coding and vision, plus API changes for developers.</p>
+            </div>
+          </a>
+
           <a class="blog-card blog-card-link" href="blog/ai-agents-small-business-2026.html" aria-label="Read: How to Build and Deploy AI Agents That Run Your Small Business Operations in 2026">
             <div class="blog-content">
               <div class="blog-meta">
@@ -1463,7 +1471,11 @@
             </a>
           </div>
         </div>
-        <form id="contactForm" class="contact-form" role="form" aria-label="Contact form">
+        <form id="contactForm" name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" class="contact-form" role="form" aria-label="Contact form">
+          <input type="hidden" name="form-name" value="contact">
+          <p class="hidden" hidden>
+            <label>Don’t fill this out: <input name="bot-field"></label>
+          </p>
           <div class="form-group">
             <input type="text" placeholder="Your Name" required aria-label="Your name" name="name">
           </div>
@@ -1706,11 +1718,10 @@
       }
     });
 
-    // Contact form → Google Apps Script (no backend required)
+    // Contact form → Netlify Forms (see Site configuration → Forms for notifications)
     const contactFormEl = document.getElementById('contactForm');
     const contactStatusEl = document.getElementById('contactStatus');
     const contactSubmitEl = document.getElementById('contactSubmit');
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRw2A_9oEUV_MJ2peltu9-ETtXASzvwzNgOJuR-ji4J32Qjr4kqenYN6Zfpq6qST9j/exec'; // replace after deploying
 
     // SaaS Project Estimator logic
     const projectTypeEl = document.getElementById('projectType');
@@ -1816,38 +1827,35 @@
       });
     }
 
-    if (contactFormEl) {
+    if (contactFormEl && contactStatusEl && contactSubmitEl) {
       contactFormEl.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.startsWith('YOUR_GOOGLE')) {
-          alert('Please configure the Google Apps Script URL first.');
-          return;
-        }
 
         const formData = new FormData(contactFormEl);
-        const payload = {
-          name: formData.get('name'),
-          email: formData.get('email'),
-          projectType: formData.get('project-type'),
-          message: formData.get('description'),
-          page: window.location.href,
-        };
+        formData.set('form-name', 'contact');
 
         contactStatusEl.textContent = 'Sending...';
+        contactStatusEl.style.color = 'var(--text-light)';
         contactSubmitEl.disabled = true;
 
         try {
-          const res = await fetch(APPS_SCRIPT_URL, {
+          const res = await fetch('/', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            mode: 'no-cors'
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(formData).toString(),
           });
-          // no-cors prevents reading response; assume success
+
+          if (!res.ok) {
+            throw new Error(`Form submit failed (${res.status})`);
+          }
+
           contactStatusEl.textContent = 'Thanks! Your message was sent.';
+          contactStatusEl.style.color = 'var(--primary)';
           contactFormEl.reset();
         } catch (err) {
+          console.error('Contact form error:', err);
           contactStatusEl.textContent = 'Sorry, something went wrong. Please email temonaupw@gmail.com.';
+          contactStatusEl.style.color = '#c62828';
         } finally {
           contactSubmitEl.disabled = false;
         }

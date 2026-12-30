@@ -213,10 +213,12 @@ p {
 .hero {
   min-height: 100vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   background: linear-gradient(135deg, var(--bg) 0%, var(--bg-light) 100%);
   position: relative;
   overflow: hidden;
+  padding: var(--space-16) 0 var(--space-8);
 }
 
 .hero-container {
@@ -224,6 +226,10 @@ p {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--space-6);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .hero-content {
@@ -279,17 +285,19 @@ p {
 }
 
 .hero-upworkrank-badge {
-  grid-column: 1 / -1;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: var(--space-2);
+  margin-top: 150px;
+  padding-top: 0;
   overflow: visible;
   line-height: 0;
+  width: 100%;
 }
 
 .hero-upworkrank-badge iframe {
   display: block;
+  width: 500px !important;
   max-width: 100%;
 }
 
@@ -1159,24 +1167,6 @@ span.top-badge {
   gap: var(--space-3);
   flex-wrap: wrap;
   padding: var(--space-4) 0;
-}
-
-.tech-stack-upworkrank-card {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  margin-top: var(--space-6);
-  height: fit-content;
-  line-height: 0;
-}
-
-/* w.js default card height (212px) clips the embed; match live card content */
-.tech-stack-upworkrank-card iframe {
-  display: block;
-  width: 320px !important;
-  max-width: 100%;
-  height: 438px !important;
-  border: 0;
 }
 
 .tech-logo {
