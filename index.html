@@ -2045,8 +2045,7 @@
     class Chatbot {
       constructor() {
         this.isOpen = false;
-        this.threadId = null;
-        this.assistantId = 'asst_aFu6oqUDW0xmHflIZPgjVuZc';
+        this.chatHistory = [];
         this.chatApiUrl = '/api/chatbot';
         
         this.init();
@@ -2122,55 +2121,27 @@
         this.showTyping();
 
         try {
-          // Create thread if it doesn't exist
-          if (!this.threadId) {
-            const threadResponse = await this.callChatApi('createThread');
-            this.threadId = threadResponse.id;
-          }
+          this.chatHistory.push({ role: 'user', content: message });
 
-          // Add message to thread
-          await this.callChatApi('addMessage', {
-            threadId: this.threadId,
-            message: message
+          const result = await this.callChatApi('chat', {
+            messages: this.chatHistory,
           });
 
-          // Run assistant
-          const runResponse = await this.callChatApi('runAssistant', {
-            threadId: this.threadId
-          });
-
-          if (runResponse.status !== 'completed') {
-            await this.pollRunStatus(runResponse.id);
-          }
-
-          // Get assistant messages
-          const messagesResponse = await this.callChatApi('getMessages', {
-            threadId: this.threadId
-          });
-
-          // Hide typing and show response
           this.hideTyping();
-          console.log('📝 Messages response:', messagesResponse);
-          console.log('📝 Messages data:', messagesResponse.data);
-          
-          // Find the assistant's message (not the user's message)
-          const assistantMessage = messagesResponse.data.find(msg => msg.role === 'assistant');
-          console.log('📝 Assistant message:', assistantMessage);
-          
-          if (assistantMessage && assistantMessage.content && assistantMessage.content[0] && assistantMessage.content[0].text) {
-            console.log('📝 Assistant message content:', assistantMessage.content[0].text.value);
-            this.addMessage(assistantMessage.content[0].text.value, 'bot');
-            
-            // Show notification if chat is closed
-            if (!this.isOpen) {
-              this.showNotification(1);
-            }
-          } else {
-            console.error('❌ No assistant message found or invalid structure:', assistantMessage);
-            this.addMessage('Sorry, I received an invalid response format. Please try again.', 'bot');
+
+          const reply = result.reply;
+          if (!reply) {
+            throw new Error('No reply from assistant');
           }
 
+          this.chatHistory.push({ role: 'assistant', content: reply });
+          this.addMessage(reply, 'bot');
+
+          if (!this.isOpen) {
+            this.showNotification(1);
+          }
         } catch (error) {
+          this.chatHistory.pop();
           console.error('Chatbot error:', error);
           console.error('Error details:', {
             message: error.message,
@@ -2256,40 +2227,6 @@
         
         console.log(`✅ Chat API success:`, result);
         return result;
-      }
-
-      async pollRunStatus(runId) {
-        const maxAttempts = 30;
-        let attempts = 0;
-
-        console.log(`🔄 Starting to poll run status for: ${runId}`);
-
-        while (attempts < maxAttempts) {
-          const run = await this.callChatApi('checkRunStatus', {
-            threadId: this.threadId,
-            runId: runId
-          });
-
-          console.log(`🔄 Poll attempt ${attempts + 1}: Status = ${run.status}`);
-
-          if (run.status === 'completed') {
-            console.log('✅ Run completed successfully!');
-            return run;
-          } else if (run.status === 'failed') {
-            console.error('❌ Run failed:', run);
-            throw new Error(`Assistant run failed: ${run.last_error?.message || 'Unknown error'}`);
-          } else if (run.status === 'cancelled' || run.status === 'expired') {
-            console.error(`❌ Run ${run.status}`);
-            throw new Error(`Assistant run ${run.status}`);
-          }
-
-          // Wait 1 second before checking again
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          attempts++;
-        }
-
-        console.error('❌ Run timed out after 30 attempts');
-        throw new Error('Assistant run timed out');
       }
 
       addMessage(content, sender) {
