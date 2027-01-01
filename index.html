@@ -1717,7 +1717,7 @@
       }
     });
 
-    // Contact form → FormSubmit (browser POST; avoids Vercel serverless timeout)
+    // Contact form → /api/contact (Web3Forms on Vercel) with FormSubmit browser fallback
     const contactFormEl = document.getElementById('contactForm');
     const contactStatusEl = document.getElementById('contactStatus');
     const contactSubmitEl = document.getElementById('contactSubmit');
@@ -1836,19 +1836,12 @@
         contactStatusEl.style.color = 'var(--text-light)';
         contactSubmitEl.disabled = true;
 
-        try {
-          if (formData.get('bot-field')) {
-            contactStatusEl.textContent = 'Thanks! Your message was sent.';
-            contactStatusEl.style.color = 'var(--primary)';
-            contactFormEl.reset();
-            return;
-          }
+        const name = String(formData.get('name') || '').trim();
+        const email = String(formData.get('email') || '').trim();
+        const projectType = String(formData.get('project-type') || '').trim();
+        const description = String(formData.get('description') || '').trim();
 
-          const name = String(formData.get('name') || '').trim();
-          const email = String(formData.get('email') || '').trim();
-          const projectType = String(formData.get('project-type') || '').trim();
-          const description = String(formData.get('description') || '').trim();
-
+        async function sendViaFormSubmit() {
           const res = await fetch('https://formsubmit.co/ajax/temonaupw@gmail.com', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -1861,10 +1854,8 @@
               message: `Project type: ${projectType}\n\n${description}\n\n— ${window.location.href}`,
             }),
           });
-
           const data = await res.json().catch(() => ({}));
           const ok = data.success === true || data.success === 'true';
-
           if (!ok) {
             const detail = typeof data.message === 'string' ? data.message : '';
             if (detail.toLowerCase().includes('activation')) {
@@ -1872,10 +1863,49 @@
             }
             throw new Error(detail || 'FormSubmit error');
           }
+        }
 
-          contactStatusEl.textContent = 'Thanks! Your message was sent.';
-          contactStatusEl.style.color = 'var(--primary)';
-          contactFormEl.reset();
+        try {
+          if (formData.get('bot-field')) {
+            contactStatusEl.textContent = 'Thanks! Your message was sent.';
+            contactStatusEl.style.color = 'var(--primary)';
+            contactFormEl.reset();
+            return;
+          }
+
+          const payload = {
+            name,
+            email,
+            projectType,
+            message: description,
+            page: window.location.href,
+            'bot-field': formData.get('bot-field'),
+          };
+
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok) {
+            contactStatusEl.textContent = 'Thanks! Your message was sent.';
+            contactStatusEl.style.color = 'var(--primary)';
+            contactFormEl.reset();
+            return;
+          }
+
+          if (res.status === 503 || data.fallback) {
+            await sendViaFormSubmit();
+            contactStatusEl.textContent = 'Thanks! Your message was sent.';
+            contactStatusEl.style.color = 'var(--primary)';
+            contactFormEl.reset();
+            return;
+          }
+
+          throw new Error(data.error || `Form submit failed (${res.status})`);
         } catch (err) {
           console.error('Contact form error:', err);
           if (err.message === 'ACTIVATION') {
