@@ -1603,7 +1603,6 @@
         </div>
         <div class="chatbot-info">
           <h3>Art R.</h3>
-          <p>Ask me anything about AI development!</p>
         </div>
         <button class="chatbot-close" id="chatbotClose" aria-label="Close chat">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -2048,7 +2047,7 @@
         this.isOpen = false;
         this.threadId = null;
         this.assistantId = 'asst_aFu6oqUDW0xmHflIZPgjVuZc';
-        this.netlifyFunctionUrl = '/.netlify/functions/chatbot';
+        this.chatApiUrl = '/api/chatbot';
         
         this.init();
       }
@@ -2125,26 +2124,27 @@
         try {
           // Create thread if it doesn't exist
           if (!this.threadId) {
-            const threadResponse = await this.callNetlifyFunction('createThread');
+            const threadResponse = await this.callChatApi('createThread');
             this.threadId = threadResponse.id;
           }
 
           // Add message to thread
-          await this.callNetlifyFunction('addMessage', {
+          await this.callChatApi('addMessage', {
             threadId: this.threadId,
             message: message
           });
 
           // Run assistant
-          const runResponse = await this.callNetlifyFunction('runAssistant', {
+          const runResponse = await this.callChatApi('runAssistant', {
             threadId: this.threadId
           });
 
-          // Poll for completion
-          const completedRun = await this.pollRunStatus(runResponse.id);
+          if (runResponse.status !== 'completed') {
+            await this.pollRunStatus(runResponse.id);
+          }
 
           // Get assistant messages
-          const messagesResponse = await this.callNetlifyFunction('getMessages', {
+          const messagesResponse = await this.callChatApi('getMessages', {
             threadId: this.threadId
           });
 
@@ -2183,10 +2183,10 @@
         }
       }
 
-      async callNetlifyFunction(action, data = {}) {
-        console.log(`🔧 Calling Netlify function: ${action}`, data);
+      async callChatApi(action, data = {}) {
+        console.log(`🔧 Chat API: ${action}`, data);
         
-        const response = await fetch(this.netlifyFunctionUrl, {
+        const response = await fetch(this.chatApiUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -2197,31 +2197,32 @@
           })
         });
 
-        console.log(`📡 Netlify function response status: ${response.status}`);
+        console.log(`📡 Chat API response status: ${response.status}`);
 
         if (!response.ok) {
           // Check if response is JSON before parsing
           const contentType = response.headers.get('content-type');
-          let errorMessage = `Failed to call Netlify function (${response.status})`;
+          let errorMessage = `Chat request failed (${response.status})`;
           
           if (contentType && contentType.includes('application/json')) {
             try {
               const errorData = await response.json();
               errorMessage = errorData.error || errorMessage;
-              console.error('❌ Netlify function error:', errorData);
+              console.error('❌ Chat API error:', errorData);
             } catch (e) {
               console.error('❌ Failed to parse error response as JSON:', e);
             }
           } else {
             // Response is likely HTML (error page)
             const errorText = await response.text();
-            console.error('❌ Netlify function returned non-JSON response:', errorText.substring(0, 200));
-            if (response.status === 404) {
-              errorMessage = 'Chatbot service is not available. Please contact Art directly at temonaupw@gmail.com';
-            } else if (response.status === 501) {
-              errorMessage = 'Chatbot function is not deployed or configured. Please contact Art at temonaupw@gmail.com';
+            console.error('❌ Chat API returned non-JSON response:', errorText.substring(0, 200));
+            if (response.status === 404 || response.status === 503) {
+              errorMessage =
+                errorText.includes('not configured')
+                  ? 'Chat is temporarily unavailable. Please email temonaupw@gmail.com.'
+                  : 'Chat is temporarily unavailable. Please email temonaupw@gmail.com.';
             } else {
-              errorMessage = `Chatbot service error (${response.status}). Please try again later or contact Art at temonaupw@gmail.com`;
+              errorMessage = `Chat error (${response.status}). Please try again or email temonaupw@gmail.com.`;
             }
           }
           
@@ -2253,7 +2254,7 @@
           throw parseError;
         }
         
-        console.log(`✅ Netlify function success:`, result);
+        console.log(`✅ Chat API success:`, result);
         return result;
       }
 
@@ -2264,7 +2265,7 @@
         console.log(`🔄 Starting to poll run status for: ${runId}`);
 
         while (attempts < maxAttempts) {
-          const run = await this.callNetlifyFunction('checkRunStatus', {
+          const run = await this.callChatApi('checkRunStatus', {
             threadId: this.threadId,
             runId: runId
           });
