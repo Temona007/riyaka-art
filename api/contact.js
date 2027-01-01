@@ -37,7 +37,9 @@ export default async function handler(req, res) {
 
   const fromAddress =
     process.env.RESEND_FROM || 'Riyaka Contact <onboarding@resend.dev>';
-  const toAddress = process.env.CONTACT_TO || 'temonaupw@gmail.com';
+  // Resend test sender can only deliver to your Resend account email until the domain is verified.
+  const toAddress =
+    process.env.CONTACT_TO || 'temona007@gmail.com';
 
   const text = [
     `Name: ${name}`,
