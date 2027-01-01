@@ -1717,7 +1717,7 @@
       }
     });
 
-    // Contact form → /api/contact (Web3Forms on Vercel) with FormSubmit browser fallback
+    // Contact form → /api/contact (Resend email via Vercel)
     const contactFormEl = document.getElementById('contactForm');
     const contactStatusEl = document.getElementById('contactStatus');
     const contactSubmitEl = document.getElementById('contactSubmit');
@@ -1836,35 +1836,6 @@
         contactStatusEl.style.color = 'var(--text-light)';
         contactSubmitEl.disabled = true;
 
-        const name = String(formData.get('name') || '').trim();
-        const email = String(formData.get('email') || '').trim();
-        const projectType = String(formData.get('project-type') || '').trim();
-        const description = String(formData.get('description') || '').trim();
-
-        async function sendViaFormSubmit() {
-          const res = await fetch('https://formsubmit.co/ajax/temonaupw@gmail.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              name,
-              email,
-              _replyto: email,
-              _subject: `New project inquiry — ${name} (${projectType})`,
-              _captcha: 'false',
-              message: `Project type: ${projectType}\n\n${description}\n\n— ${window.location.href}`,
-            }),
-          });
-          const data = await res.json().catch(() => ({}));
-          const ok = data.success === true || data.success === 'true';
-          if (!ok) {
-            const detail = typeof data.message === 'string' ? data.message : '';
-            if (detail.toLowerCase().includes('activation')) {
-              throw new Error('ACTIVATION');
-            }
-            throw new Error(detail || 'FormSubmit error');
-          }
-        }
-
         try {
           if (formData.get('bot-field')) {
             contactStatusEl.textContent = 'Thanks! Your message was sent.';
@@ -1873,46 +1844,31 @@
             return;
           }
 
-          const payload = {
-            name,
-            email,
-            projectType,
-            message: description,
-            page: window.location.href,
-            'bot-field': formData.get('bot-field'),
-          };
-
           const res = await fetch('/api/contact', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({
+              name: formData.get('name'),
+              email: formData.get('email'),
+              projectType: formData.get('project-type'),
+              message: formData.get('description'),
+              page: window.location.href,
+              'bot-field': formData.get('bot-field'),
+            }),
           });
 
           const data = await res.json().catch(() => ({}));
 
-          if (res.ok) {
-            contactStatusEl.textContent = 'Thanks! Your message was sent.';
-            contactStatusEl.style.color = 'var(--primary)';
-            contactFormEl.reset();
-            return;
+          if (!res.ok) {
+            throw new Error(data.error || `Form submit failed (${res.status})`);
           }
 
-          if (res.status === 503 || data.fallback) {
-            await sendViaFormSubmit();
-            contactStatusEl.textContent = 'Thanks! Your message was sent.';
-            contactStatusEl.style.color = 'var(--primary)';
-            contactFormEl.reset();
-            return;
-          }
-
-          throw new Error(data.error || `Form submit failed (${res.status})`);
+          contactStatusEl.textContent = 'Thanks! Your message was sent.';
+          contactStatusEl.style.color = 'var(--primary)';
+          contactFormEl.reset();
         } catch (err) {
           console.error('Contact form error:', err);
-          if (err.message === 'ACTIVATION') {
-            contactStatusEl.textContent = 'Almost ready — check temonaupw@gmail.com for a FormSubmit activation link, then try again.';
-          } else {
-            contactStatusEl.textContent = 'Sorry, something went wrong. Please email temonaupw@gmail.com.';
-          }
+          contactStatusEl.textContent = 'Sorry, something went wrong. Please email temonaupw@gmail.com.';
           contactStatusEl.style.color = '#c62828';
         } finally {
           contactSubmitEl.disabled = false;
