@@ -1717,7 +1717,7 @@
       }
     });
 
-    // Contact form → Vercel API (/api/contact) → FormSubmit email delivery
+    // Contact form → FormSubmit (browser POST; avoids Vercel serverless timeout)
     const contactFormEl = document.getElementById('contactForm');
     const contactStatusEl = document.getElementById('contactStatus');
     const contactSubmitEl = document.getElementById('contactSubmit');
@@ -1837,26 +1837,40 @@
         contactSubmitEl.disabled = true;
 
         try {
-          const res = await fetch('/api/contact', {
+          if (formData.get('bot-field')) {
+            contactStatusEl.textContent = 'Thanks! Your message was sent.';
+            contactStatusEl.style.color = 'var(--primary)';
+            contactFormEl.reset();
+            return;
+          }
+
+          const name = String(formData.get('name') || '').trim();
+          const email = String(formData.get('email') || '').trim();
+          const projectType = String(formData.get('project-type') || '').trim();
+          const description = String(formData.get('description') || '').trim();
+
+          const res = await fetch('https://formsubmit.co/ajax/temonaupw@gmail.com', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({
-              name: formData.get('name'),
-              email: formData.get('email'),
-              projectType: formData.get('project-type'),
-              message: formData.get('description'),
-              page: window.location.href,
-              'bot-field': formData.get('bot-field'),
+              name,
+              email,
+              _replyto: email,
+              _subject: `New project inquiry — ${name} (${projectType})`,
+              _captcha: 'false',
+              message: `Project type: ${projectType}\n\n${description}\n\n— ${window.location.href}`,
             }),
           });
 
           const data = await res.json().catch(() => ({}));
+          const ok = data.success === true || data.success === 'true';
 
-          if (!res.ok) {
-            if (data.activationNeeded) {
+          if (!ok) {
+            const detail = typeof data.message === 'string' ? data.message : '';
+            if (detail.toLowerCase().includes('activation')) {
               throw new Error('ACTIVATION');
             }
-            throw new Error(data.error || `Form submit failed (${res.status})`);
+            throw new Error(detail || 'FormSubmit error');
           }
 
           contactStatusEl.textContent = 'Thanks! Your message was sent.';
